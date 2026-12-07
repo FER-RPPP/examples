@@ -1,0 +1,23 @@
+services:
+  plate-solver:
+    build:
+      context: ./plate_solving_app
+    environment:
+      CENTER_RA_DEG: "70.975"
+      CENTER_DEC_DEG: "23.0090556"
+      FOCAL_LENGTH_MM: "240"
+      INPUT_DIR: /input
+      OUTPUT_DIR: /output
+      GAIA_QUERY_RETRIES: "5"
+      GAIA_RETRY_DELAY_SECONDS: "10"
+      STELLARIUM_LAT_DEG: ${STELLARIUM_LAT_DEG:-45.89861}
+      STELLARIUM_LON_DEG: ${STELLARIUM_LON_DEG:-16.84889}
+      STELLARIUM_ELEVATION_M: ${STELLARIUM_ELEVATION_M:-0}
+    volumes:
+      - type: bind
+        source: ./input_files
+        target: /input
+        read_only: true
+      - type: bind
+        source: ./output_files
+        target: /output

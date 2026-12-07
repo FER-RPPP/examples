@@ -1,0 +1,4 @@
+dont_copy_this.txt
+Dockerfile.*
+README.md
+.dockerignore

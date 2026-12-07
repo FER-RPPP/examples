@@ -1,0 +1,48 @@
+FROM alpine:3.24 AS base
+
+COPY ./hello.txt ./hello.txt
+
+#ENTRYPOINT ["echo", "ENTRYPOINT ran"]
+ENTRYPOINT ["cat", "./hello.txt"]
+
+# stage one definition
+FROM base AS stage-one
+# --from is used to specify the source stage from which to copy files
+COPY --from=base ./hello.txt ./hello.txt 
+RUN echo "Hello from stage-one!" > ./hello.txt
+
+# stage two definition
+FROM base AS stage-two
+
+COPY --from=base ./hello.txt ./hello.txt
+RUN echo "Hello from stage-two!" > ./hello.txt
+
+# uncomment the following line to override the base entrypoint
+#ENTRYPOINT ["echo", "some text that overrides the base entrypoint"]
+#CMD ["CMD argument appended to ENTRYPOINT"]
+
+# stage that installs fastfetch and runs it on container start
+FROM base AS stage-fastfetch
+COPY --from=base ./hello.txt ./hello.txt 
+RUN echo "Hello from stage-one!" > ./hello.txt
+
+RUN apk add --no-cache fastfetch
+# exectued on build time, not on container start - won't be actually visible
+RUN fastfetch
+# overrides the base entrypoint, runs on container start - this will be visible when the container is started
+ENTRYPOINT ["fastfetch"]
+
+
+# stage that is used to showcase debugging in the build process
+FROM base AS stage-debug-example
+COPY --from=base ./hello.txt ./hello.txt
+
+RUN cat ./hello.txt
+RUN echo "Hello from stage-debug-example BEFORE ERROR!" > ./hello.txt
+# error line is here - remove it to pass the build
+RUN cat ./somefile.txt
+
+RUN echo "Hello from stage-debug-example!" > ./hello.txt
+
+
+

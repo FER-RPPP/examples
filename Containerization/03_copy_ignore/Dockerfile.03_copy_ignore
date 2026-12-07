@@ -1,0 +1,5 @@
+FROM alpine:3.24 AS base
+
+COPY . .
+
+ENTRYPOINT ["ls", "-al", "./"]

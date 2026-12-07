@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/events_db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - events-network
+
+  db:
+    build:
+      context: .
+      dockerfile: Dockerfile.events_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: events_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d events_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - events-network
+
+  network-check:
+    image: alpine:3.24
+    entrypoint: ["ping", "-c", "3", "app"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - events-network
+
+  isolated-check:
+    image: alpine:3.24
+    entrypoint: ["ping", "-c", "3", "app"]
+
+networks:
+  events-network:
+    driver: bridge

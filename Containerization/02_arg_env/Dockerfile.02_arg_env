@@ -1,0 +1,33 @@
+FROM alpine:3.24 AS file-stored-build-args
+ARG APP_VERSION=1.0.0 \
+    BUILD_MODE=production
+
+RUN echo "APP_VERSION=$APP_VERSION" > ./hello.txt
+RUN echo "BUILD_MODE=$BUILD_MODE" >> ./hello.txt
+
+ENTRYPOINT ["cat", "./hello.txt"]
+
+FROM alpine:3.24 AS unstored-build-args
+ARG APP_VERSION=1.0.0 \
+    BUILD_MODE=production
+
+ENTRYPOINT ["sh", "-c", "echo \"App version: $APP_VERSION (build mode: $BUILD_MODE)\""]
+
+
+FROM alpine:3.24 AS env-stored-build-args
+# Available during the build, but not set in the running container.
+ARG APP_VERSION=1.0.0 \
+    BUILD_MODE=production
+
+# Available at runtime and stored in the image configuration.
+ENV APP_VERSION=$APP_VERSION \
+    BUILD_MODE=$BUILD_MODE
+
+ENTRYPOINT ["sh", "-c", "echo \"App version: $APP_VERSION (build mode: $BUILD_MODE)\""]
+
+FROM alpine:3.24 AS env-file
+# Available at runtime and stored in the image configuration.
+ENV APP_VERSION=NONE \
+    BUILD_MODE=NONE
+
+ENTRYPOINT ["sh", "-c", "echo \"App version: $APP_VERSION (build mode: $BUILD_MODE)\""]

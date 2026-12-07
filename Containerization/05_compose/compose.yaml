@@ -1,0 +1,29 @@
+name: events_app
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    ports:
+      - "8000:8000" #publish the app service port to the host machine
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/events_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # notice that the db service doesn't have ports exposed or published
+  # containers that are on the same network can access ports that are not published to the host machine
+  db:
+    build:
+      context: .
+      dockerfile: Dockerfile.events_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: events_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d events_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
